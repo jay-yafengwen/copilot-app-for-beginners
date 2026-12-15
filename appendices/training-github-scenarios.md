@@ -47,12 +47,12 @@ The script targets the repository configured as the local `origin` remote. It st
 
 On a fresh training fork, the script:
 
-- Enables GitHub Issues if needed, then fetches and updates the local default branch.
+- Enables GitHub Issues if needed, then fetches the remote default branch without changing the local default branch.
 - Creates the nine labels and five issues listed below. Each new issue is assigned to the GitHub user authenticated with `gh`.
 - Creates and pushes seven practice branches from the remote default branch. Five change app behavior; two add README notes only.
 - Opens three pull requests against the default branch. One intentionally fails the **Book app web** check.
 - Adds one conversation comment to **Improve empty-state copy**. This is a comment in the PR conversation, not an inline review thread.
-- Returns to the branch that was active when setup started.
+- Returns to the branch that was active when setup started. The default branch can be checked out in another worktree.
 
 The script reuses existing issues by title, branches by name, pull requests by their source branch, and the matching conversation comment. It updates existing course label colors and descriptions. It does not reset changed practice branches, reopen closed issues or PRs, or restore a failing check that you already fixed.
 

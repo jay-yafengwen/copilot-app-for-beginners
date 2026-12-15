@@ -381,7 +381,7 @@ function ensureIssue(title, labelsCsv, body, githubUser) {
   }
 }
 
-function ensureBranch(branch, scenario, message, defaultBranch) {
+function ensureBranch(branch, scenario, message, baseCommit) {
   if (dryRun) {
     log(`[dry-run] would create or reuse branch: ${branch} (${scenario})`);
     return;
@@ -394,13 +394,13 @@ function ensureBranch(branch, scenario, message, defaultBranch) {
 
   if (branchExistsLocal(branch)) {
     log(`Local branch exists; pushing it: ${branch}`);
-    run("git", ["switch", branch], { ignoreDryRun: true });
-    run("git", ["push", "-u", "origin", branch], { ignoreDryRun: true });
-    run("git", ["switch", defaultBranch], { ignoreDryRun: true });
+    run("git", ["push", "-u", "origin", `refs/heads/${branch}:refs/heads/${branch}`], {
+      ignoreDryRun: true,
+    });
     return;
   }
 
-  run("git", ["switch", "-c", branch, `origin/${defaultBranch}`], {
+  run("git", ["switch", "-c", branch, baseCommit], {
     ignoreDryRun: true,
   });
   applyScenario(scenario);
@@ -420,7 +420,6 @@ function ensureBranch(branch, scenario, message, defaultBranch) {
   }
 
   run("git", ["push", "-u", "origin", branch], { ignoreDryRun: true });
-  run("git", ["switch", defaultBranch], { ignoreDryRun: true });
   log(`Created branch: ${branch}`);
 }
 
@@ -667,14 +666,12 @@ function main() {
       }
     }
 
+    let baseCommit = "";
     if (dryRun) {
-      log(`[dry-run] would fetch and update ${defaultBranch}`);
+      log(`[dry-run] would fetch origin/${defaultBranch}`);
     } else {
       run("git", ["fetch", "origin", defaultBranch], { ignoreDryRun: true });
-      run("git", ["switch", defaultBranch], { ignoreDryRun: true });
-      run("git", ["pull", "--ff-only", "origin", defaultBranch], {
-        ignoreDryRun: true,
-      });
+      baseCommit = runOutput("git", ["rev-parse", "FETCH_HEAD"]);
     }
 
     log("Ensuring labels...");
@@ -777,43 +774,43 @@ Learner goal: Use Copilot to inspect the failing check, explain the regression, 
       "practice-search-case-bug",
       "search-case-bug",
       "Seed search case practice bug",
-      defaultBranch,
+      baseCommit,
     );
     ensureBranch(
       "practice-unread-count-bug",
       "unread-count-bug",
       "Seed unread stats practice bug",
-      defaultBranch,
+      baseCommit,
     );
     ensureBranch(
       "practice-empty-state-copy",
       "empty-state-regression",
       "Seed empty-state copy practice",
-      defaultBranch,
+      baseCommit,
     );
     ensureBranch(
       "practice-card-polish",
       "card-polish-branch",
       "Seed card polish practice branch",
-      defaultBranch,
+      baseCommit,
     );
     ensureBranch(
       "practice-failing-stats-check",
       "failing-stats-check",
       "Seed failing stats check practice",
-      defaultBranch,
+      baseCommit,
     );
     ensureBranch(
       "fix-empty-state-copy",
       "empty-state-pr",
       "Draft empty-state copy PR scenario",
-      defaultBranch,
+      baseCommit,
     );
     ensureBranch(
       "feature-reading-dashboard",
       "reading-dashboard-note",
       "Draft merge-readiness PR scenario",
-      defaultBranch,
+      baseCommit,
     );
 
     log("Ensuring pull requests...");
